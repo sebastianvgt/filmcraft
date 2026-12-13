@@ -228,3 +228,68 @@ fn a_frame_rate_change_closes_edit_marker() {
     assert!(status.contains("frame rate"), "and said why: {status}");
     assert_eq!(d.marker(id), before, "the marker did not move");
 }
+
+fn note_open(d: &Driver) -> bool {
+    craft::ui::shell::WindowDialogs::of(&d.harness.ctx, &craft::ui::runtime::env::WindowKey::main())
+        .with(|host| host.open_dialogs().iter().any(|dialog| dialog.key.as_deref() == Some("markerNote")))
+}
+
+/// Review by keyboard, with Markers ▸ Comment on Add Marker on: M opens the comment field at the playhead and places nothing yet; Enter places the marker
+/// there with the comment typed; Escape places nothing. M on that marker, or a click on it, opens its comment again.
+#[test]
+fn m_opens_a_comment_that_enter_places_and_a_click_reopens() {
+    let mut d = Driver::demo();
+    d.ok("ui.set", json!({"focused": "Timeline"}));
+    d.exec("markers.clearAll", json!({}));
+    d.exec("markers.reviewComments", json!({"on": true}));
+    let rate = d.harness.state().session.sequence_rate();
+    let at = rate.tick_of(60);
+    d.harness.state_mut().session.set_playhead(at);
+    d.frames(2);
+
+    d.ok("ui.key", json!({"key": "M"}));
+    d.frames(2);
+    assert!(note_open(&d), "M opened the comment field");
+    assert_eq!(sequence_markers(&d), 0, "nothing is placed before Enter");
+    d.ok("ui.key", json!({"key": "Escape"}));
+    d.frames(2);
+    assert!(!note_open(&d));
+    assert_eq!(sequence_markers(&d), 0, "Escape placed nothing");
+
+    d.ok("ui.key", json!({"key": "M"}));
+    d.frames(2);
+    d.ok("ui.type", json!({"text": "Name cut off"}));
+    d.ok("ui.key", json!({"key": "Enter"}));
+    d.frames(2);
+    assert!(!note_open(&d), "Enter closed the field");
+    let markers = d.harness.state().session.active_sequence().unwrap().markers.clone();
+    assert_eq!(markers.len(), 1, "Enter placed one marker");
+    assert_eq!((markers[0].start, markers[0].comment.as_str()), (at, "Name cut off"));
+    let id = markers[0].id.0;
+
+    // a click on the marker opens its comment, and Enter saves the edit
+    d.harness.state_mut().session.set_playhead(rate.tick_of(10));
+    d.frames(2);
+    let suffix = format!("marker.{id}");
+    let found = d.elements("timeline").into_iter().find(|e| e["id"].as_str().is_some_and(|i| i.ends_with(&suffix)));
+    let r = crate::support::rect_of(&found.expect("the marker is on the ruler"));
+    d.ok("ui.click", json!({"x": r[0] + r[2] / 2.0, "y": r[1] + r[3] / 2.0}));
+    d.frames(3);
+    assert!(note_open(&d), "the click opened the marker's comment");
+    assert!(d.harness.state().ui.marker_properties.is_none(), "not the full Edit Marker dialog");
+    d.ok("ui.key", json!({"key": "End"}));
+    d.ok("ui.type", json!({"text": " at the end"}));
+    d.ok("ui.key", json!({"key": "Enter"}));
+    d.frames(2);
+    assert_eq!(d.marker(id).comment, "Name cut off at the end");
+    assert_eq!(sequence_markers(&d), 1, "editing added no marker");
+
+    // M on the marker's frame edits it instead of stacking a second one
+    d.harness.state_mut().session.set_playhead(at);
+    d.ok("ui.key", json!({"key": "M"}));
+    d.frames(2);
+    assert!(note_open(&d));
+    d.ok("ui.key", json!({"key": "Enter"}));
+    d.frames(2);
+    assert_eq!(sequence_markers(&d), 1, "no second marker");
+}

@@ -105,6 +105,15 @@ fn panel_body(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
         return;
     };
     Text::new(title).role(TypeRole::Label).show(ui);
+    if Button::new(tl!("Add Marker"))
+        .tooltip(tl!("Add a marker at the playhead and enter a comment."))
+        .automation_key("markers.addAtPlayhead")
+        .show(ui)
+        .clicks
+        > 0
+    {
+        super::marker_note::add_at_playhead(app, &ctx, owner);
+    }
     let hidden = app.session.state.hidden_marker_colors.clone();
     let hidden_custom = app.session.state.hidden_custom_marker_colors.clone();
     let mut customs = super::custom_colors::available(app);

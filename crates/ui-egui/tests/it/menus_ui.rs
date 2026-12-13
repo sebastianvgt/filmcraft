@@ -138,6 +138,29 @@ fn menu_items_toggles_and_help() {
     assert_eq!(d.call("ui.menu.invoke", json!({"id": "file.importFromMediaBrowser"}))["ok"], false);
 }
 
+#[test]
+fn ai_integrations_settings_are_available_from_preferences_menu() {
+    let mut d = Driver::new();
+    let menus = d.ok("ui.menu.list", json!({}));
+    let item = menus
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == "app.settings.integrations")
+        .expect("AI Integrations is listed in Preferences");
+    let audio = menus
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == "app.settings.audio")
+        .expect("Audio is listed in Preferences");
+    assert_eq!(item["path"], audio["path"]);
+
+    let opened = d.menu("app.settings.integrations");
+    assert_eq!(opened["dialog"], "settings");
+    assert_eq!(opened["page"], "integrations");
+}
+
 /// #2623: the engine's on/off commands in the Sequence and Markers menus show their state, so
 /// choosing one visibly turns it on or off.
 #[test]

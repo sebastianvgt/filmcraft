@@ -224,6 +224,7 @@ pub(crate) mod transcript_cache;
 
 pub mod custom_colors;
 pub mod marker_menu;
+pub mod marker_note;
 pub mod marker_properties;
 pub mod source_drag;
 

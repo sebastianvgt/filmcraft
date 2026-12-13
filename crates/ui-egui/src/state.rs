@@ -489,6 +489,9 @@ pub struct UiState {
     /// The Marker Properties dialog's glue, held while it is open.
     #[serde(skip)]
     pub marker_properties: Option<crate::panels::marker_properties::Held>,
+    /// The quick marker comment's pending click and Edit Marker… request.
+    #[serde(skip)]
+    pub marker_note: crate::panels::marker_note::State,
     /// The saved code of the interface language (`i18n::LANGUAGES`).
     #[serde(default)]
     pub language: String,
@@ -808,6 +811,7 @@ impl Default for UiState {
     fn default() -> Self {
         Self {
             marker_properties: None,
+            marker_note: Default::default(),
             markers_panel: Default::default(),
             language: "en".to_owned(),
             // Kept for the readers listed at these fields; remove when they migrate

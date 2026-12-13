@@ -3723,3 +3723,5 @@
 	AV1 2160p 4K Ultra HD	AV1 2160p 4K Ultra HD
 	AV1 1920×1080, VBR 1 pass, 14 Mbps target, AAC 320 kbps	AV1 1920×1080, VBR 1 Durchgang, Ziel 14 Mbps, AAC 320 kbps
 	AV1 3840×2160, VBR 1 pass, 35 Mbps target, AAC 320 kbps	AV1 3840×2160, VBR 1 Durchgang, Ziel 35 Mbps, AAC 320 kbps
+	Comment on Add Marker	Beim Hinzufügen kommentieren
+	Add a marker at the playhead and enter a comment.	Marker an der Abspielposition setzen und kommentieren.

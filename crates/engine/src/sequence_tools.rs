@@ -22,6 +22,7 @@
 //! | `markers.addChapter` | Markers ▸ Add Chapter Marker… | |
 //! | `markers.rippleSequenceMarkers` | Markers ▸ Ripple Sequence Markers | |
 //! | `markers.copyPasteIncludesSequenceMarkers` | Markers ▸ Copy Paste Includes Sequence Markers | |
+//! | `markers.reviewComments` | Markers ▸ Comment on Add Marker | |
 //!
 //! Split points: Mark Split sets a video-only or audio-only In/Out (on the sequence, or with
 //! `"target":"source"` on the Source monitor clip). Ordinary Mark In / Mark Out clear the split of
@@ -279,6 +280,12 @@ fn groups() -> Vec<(&'static str, Vec<CommandSpec>)> {
                         Ok(json!({"copyPasteIncludesSequenceMarkers": s.state.copy_paste_sequence_markers}))
                     },
                 ),
+                spec("markers.reviewComments", "Comment on Add Marker", &["Markers"], None, r#"{"on":bool?}"#, always, |s, p| {
+                    let mut next = s.prefs.clone();
+                    next.timeline.marker_review_comments = bool_p(p, "on").unwrap_or(!s.prefs.timeline.marker_review_comments);
+                    s.set_prefs(next).map_err(|e| EngineError::Other(format!("saving preferences: {e}")))?;
+                    Ok(json!({"reviewComments": s.prefs.timeline.marker_review_comments}))
+                }),
             ],
         ),
     ]

@@ -133,6 +133,7 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
     super::save_prompts::pump(app, ctx);
     command_forms::colors(app, ctx);
     super::marker_properties::poll(app, ctx);
+    super::marker_note::poll(app, ctx);
     super::custom_colors::poll(app, ctx);
     super::palette_manager::poll(app, ctx);
     super::media_dialogs::poll_link_media(app, ctx);

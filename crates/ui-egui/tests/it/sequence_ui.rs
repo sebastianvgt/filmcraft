@@ -708,6 +708,38 @@ fn marker_panel_search_selection_filters_and_palette_manager() {
     assert!(d.app().ui.marker_properties.is_some());
 }
 
+#[test]
+fn marker_panel_adds_and_edits_a_comment_at_the_playhead() {
+    let mut d = Driver::demo();
+    d.exec("markers.clearAll", json!({}));
+    d.ok("ui.panel.show", json!({"panel":"Markers"}));
+
+    let rate = d.app().session.sequence_rate();
+    let at = rate.tick_of(203);
+    d.harness.state_mut().session.set_playhead(at);
+    d.frames(2);
+    d.click("markers.addAtPlayhead");
+    d.frames(2);
+    assert!(dialog_open(&d, "markerNote"), "the button asks for the comment");
+    assert!(d.app().session.active_sequence().unwrap().markers.is_empty(), "nothing is placed before Enter");
+
+    d.ok("ui.type", json!({"text": "Tighten this shot."}));
+    d.ok("ui.key", json!({"key": "Enter"}));
+    d.frames(2);
+    let sequence = d.app().session.active_sequence().unwrap();
+    assert_eq!(sequence.markers.len(), 1);
+    let marker = &sequence.markers[0];
+    assert_eq!((marker.start, marker.comment.as_str()), (at, "Tighten this shot."));
+    assert_eq!(marker.kind, filmcraft_project::MarkerKind::Comment);
+
+    d.click("markers.addAtPlayhead");
+    d.frames(2);
+    assert!(dialog_open(&d, "markerNote"), "the marker at the playhead opens again");
+    d.ok("ui.key", json!({"key": "Escape"}));
+    d.frames(2);
+    assert_eq!(d.app().session.active_sequence().unwrap().markers.len(), 1, "the marker at the playhead is edited, not duplicated");
+}
+
 #[derive(Debug)]
 struct NativeProbeSession {
     state: std::rc::Rc<std::cell::Cell<craft::window::color_panel::SystemPanelState>>,

@@ -214,6 +214,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     uic!("app.settings.autoSave", "Auto Save…", ["Edit", "Preferences"], None),
     uic!("app.settings.color", "Color…", ["Edit", "Preferences"], None),
     uic!("app.settings.graphics", "Graphics…", ["Edit", "Preferences"], None),
+    uic!("app.settings.integrations", "AI Integrations…", ["Edit", "Preferences"], None),
     uic!("app.settings.labels", "Labels…", ["Edit", "Preferences"], None),
     uic!("app.settings.media", "Media…", ["Edit", "Preferences"], None),
     uic!("app.settings.mediaAnalysis", "Media Analysis & Transcription…", ["Edit", "Preferences"], None),
@@ -268,9 +269,10 @@ pub fn targets_source(app: &FilmcraftApp, params: &Value) -> bool {
 }
 
 /// Add Marker (or an Add Colored Marker command) from a key, a button or a menu, on a marker's
-/// frame, opens that marker's Edit Marker dialog instead of stacking a second marker there.
-/// `markers.add` sent through `engine.execute` always adds, so scripts and agents get the marker
-/// they ask for.
+/// frame, opens that marker's Edit Marker dialog instead of stacking a second marker there. With
+/// Markers ▸ Comment on Add Marker on, it opens the quick comment field (`panels::marker_note`)
+/// instead, everywhere: Enter places the marker with its comment. `markers.add` sent through
+/// `engine.execute` always adds, so scripts and agents get the marker they ask for.
 fn open_marker_at_playhead(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Option<Value> {
     let color_command = filmcraft_engine::marker_color_commands::color_of(id).is_some();
     if id != "markers.add" && !color_command {
@@ -283,6 +285,9 @@ fn open_marker_at_playhead(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str
     let mut params = params.clone();
     if params.get("target").is_none() && targets_source(app, &params) {
         params.as_object_mut()?.insert("target".into(), json!("source"));
+    }
+    if app.session.prefs.timeline.marker_review_comments {
+        return crate::panels::marker_note::from_add_marker(app, ctx, id, &params);
     }
     let marker = crate::panels::marker_properties::open_at_playhead(app, ctx, &params)?;
     Some(json!({"dialog": "editMarker", "marker": marker}))
@@ -500,6 +505,7 @@ pub(crate) fn state_of(app: &FilmcraftApp, id: &str) -> (bool, Option<bool>) {
         "sequence.showThroughEdits" => Some(st.show_through_edits),
         "markers.rippleSequenceMarkers" => Some(st.ripple_sequence_markers),
         "markers.copyPasteIncludesSequenceMarkers" => Some(st.copy_paste_sequence_markers),
+        "markers.reviewComments" => Some(app.session.prefs.timeline.marker_review_comments),
         "mixer.meterInputOnly" => Some(app.ui.mixer_meter_input_only),
         "timeline.videoThumbnails" => Some(timeline.show_thumbnails),
         "timeline.audioWaveforms" => Some(timeline.show_waveforms),

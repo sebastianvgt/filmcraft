@@ -133,6 +133,7 @@ pub(crate) fn strip(app: &mut FilmcraftApp, ui: &mut egui::Ui, which: Which, ctx
                 MarkerEdit::Pressed(id) => {
                     if let Some(start) = markers.iter().find(|m| m.id.0 == id.0).map(|m| m.start) {
                         seek(app, which, ctx.rate.snap(start.max(Tick::ZERO)));
+                        super::marker_note::pressed(app, owner, id.0);
                     }
                 }
                 _ => {}

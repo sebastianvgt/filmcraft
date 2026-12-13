@@ -54,6 +54,9 @@ fn apply_one(app: &mut FilmcraftApp, ctx: &egui::Context, edit: &TimelineEdit) {
                 if let Some(start) = start {
                     app.stop_for_scrub();
                     app.session.set_playhead(start.max(Tick::ZERO));
+                    if let Some(owner) = crate::panels::marker_properties::Owner::current(app, false) {
+                        crate::panels::marker_note::pressed(app, owner, id.0);
+                    }
                 }
             }
             MarkerEdit::Open(id) => {
